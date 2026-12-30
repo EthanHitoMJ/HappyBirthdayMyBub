@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="senja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Ucapan ulang tahun 31 Desember dan Tahun Baru untuk Lily, Bub."
+    />
+    <title>Untuk Lily, Selamat Ulang Tahun | 31 Desember</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
+
+    <header class="utility-bar" aria-label="Kontrol halaman">
+      <button
+        type="button"
+        id="audio-toggle-btn"
+        class="utility-btn"
+        aria-pressed="false"
+        aria-label="Putar musik kotak musik"
+      >
+        <span class="utility-btn__icon" data-icon="musicOff"></span>
+        <span class="utility-btn__label">Putar Musik</span>
+      </button>
+
+      <button
+        type="button"
+        id="theme-toggle-btn"
+        class="utility-btn"
+        aria-pressed="false"
+        aria-label="Ganti ke mode malam kembang api"
+      >
+        <span class="utility-btn__icon" data-icon="moonNight"></span>
+        <span class="utility-btn__label">Mode Malam</span>
+      </button>
+    </header>
+
+    <main id="app-main" class="app-shell">
+      <!-- Scene 1: Amplop Segel Pita Pembuka -->
+      <section id="view-cover" class="view view--cover is-active" aria-labelledby="cover-heading">
+        <div class="envelope-card" id="envelope-card">
+          <div class="envelope-visual" aria-hidden="true">
+            <div class="envelope-body">
+              <div class="envelope-flap"></div>
+              <div class="envelope-seal">
+                <span class="envelope-seal__icon" data-icon="ribbonBow"></span>
+              </div>
+            </div>
+          </div>
+
+          <p class="occasion-note">31 Desember &middot; Menuju Tahun Baru</p>
+          <h1 id="cover-heading" class="display-title">Untuk Lily, di penghujung Desember</h1>
+          <p class="cover-subtitle">
+            Satu kejutan kecil untuk Bub sebelum tahun berganti.
+          </p>
+
+          <button type="button" id="open-envelope-btn" class="btn btn--primary">
+            <span class="btn__icon" data-icon="envelopeHeart"></span>
+            <span>Buka Kejutan 31 Desember</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Scene 2: Panggung Kue 3D Interaktif -->
+      <section id="view-cake" class="view view--cake" aria-labelledby="cake-heading" hidden>
+        <div class="cake-stage-grid">
+          <div class="cake-stage-card">
+            <div id="cake-stage" class="cake-stage"></div>
+            <div class="cake-controls-bar">
+              <p id="cake-status" class="cake-status" role="status" aria-live="polite">
+                Menyiapkan kue ulang tahun untuk Lily...
+              </p>
+              <div class="rotate-controls" role="group" aria-label="Putar sudut pandang kue">
+                <button
+                  type="button"
+                  id="rotate-left-btn"
+                  class="rotate-btn"
+                  aria-label="Putar kue ke kiri"
+                >
+                  <span data-icon="rotateLeft"></span>
+                  <span>Kiri</span>
+                </button>
+                <button
+                  type="button"
+                  id="rotate-right-btn"
+                  class="rotate-btn"
+                  aria-label="Putar kue ke kanan"
+                >
+                  <span>Kanan</span>
+                  <span data-icon="rotateRight"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cake-copy-panel">
+            <p class="date-marker">
+              <span class="date-marker__icon" data-icon="fireworkStar"></span>
+              <span>31 Desember &middot; Malam Tahun Baru</span>
+            </p>
+            <h2 id="cake-heading" class="section-title" tabindex="-1">
+              Selamat ulang tahun, Ayang
+            </h2>
+            <p class="cake-lead">
+              Hari terakhirmu di tahun ini terasa lebih istimewa. Putar kuenya, buat satu harapan baik, lalu tiup lilinnya untuk menyalakan malam pergantian tahun.
+            </p>
+            <button type="button" id="blow-candle-btn" class="btn btn--primary">
+              <span class="btn__icon" data-icon="candleFlame"></span>
+              <span>Tiup Lilin &amp; Rayakan</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 4: Surat Satu Bulan & Interaksi Harapan -->
+      <section id="view-letter" class="view view--letter" aria-labelledby="letter-heading" hidden>
+        <article class="letter-card">
+          <p class="date-marker">
+            <span class="date-marker__icon" data-icon="fireworkStar"></span>
+            <span>31 Desember &middot; Untuk Lily</span>
+          </p>
+          <h2 id="letter-heading" class="section-title" tabindex="-1">
+            Selamat ulang tahun ya, Bub
+          </h2>
+
+          <div class="letter-body">
+            <p class="letter-paragraph">
+              Kita memang baru bertemu sekitar satu bulan. Waktu yang singkat kalau dilihat di kalender, tapi ternyata cukup untuk membuat hari-hari belakangan terasa lebih hangat dan selalu ditunggu.
+            </p>
+            <p class="letter-paragraph">
+              Lucu rasanya mengetahui ulang tahunmu jatuh tepat di tanggal 31 Desember, saat semua orang bersiap menutup tahun dan memulai hal baru. Buatku, akhir tahun ini jadi terasa berbeda karena ada Lily di dalamnya.
+            </p>
+            <p class="letter-paragraph">
+              Di usia barumu dan di tahun yang baru nanti, semoga langkahmu selalu dimudahkan, hatimu sering merasa tenang, dan semua hal baik yang kamu doakan datang satu per satu. Terima kasih sudah hadir, Ayang.
+            </p>
+          </div>
+
+          <p class="letter-signoff">Sayangku</p>
+        </article>
+
+        <section class="wishes-section" aria-labelledby="wishes-heading">
+          <h3 id="wishes-heading" class="wishes-heading">
+            Tiga harapan kecil untuk malam ini
+          </h3>
+
+          <div class="wishes-grid">
+            <button
+              type="button"
+              class="wish-card wish-card--lead"
+              aria-expanded="false"
+              data-wish-card
+            >
+              <span class="wish-card__head">
+                <span class="wish-card__title">Tentang satu bulan ini</span>
+                <span class="wish-card__state" data-wish-state>Buka</span>
+              </span>
+              <span class="wish-card__body" hidden>
+                Terima kasih sudah menjadi cerita paling manis di penghujung tahun ini. Pelan-pelan saja, semoga kita bisa terus saling mengenal dengan nyaman.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="wish-card"
+              aria-expanded="false"
+              data-wish-card
+            >
+              <span class="wish-card__head">
+                <span class="wish-card__title">Untuk usiamu yang baru</span>
+                <span class="wish-card__state" data-wish-state>Buka</span>
+              </span>
+              <span class="wish-card__body" hidden>
+                Semoga kesehatan, tawa kecil, dan rasa aman selalu menemani setiap rencanamu ke depan.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="wish-card"
+              aria-expanded="false"
+              data-wish-card
+            >
+              <span class="wish-card__head">
+                <span class="wish-card__title">Untuk tahun baru kita</span>
+                <span class="wish-card__state" data-wish-state>Buka</span>
+              </span>
+              <span class="wish-card__body" hidden>
+                Semoga di tahun yang baru nanti, masih banyak malam baik dan momen sederhana yang bisa kita lewati bersama.
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <div class="letter-actions">
+          <div class="letter-actions__buttons">
+            <button type="button" id="send-hug-btn" class="btn btn--primary">
+              <span class="btn__icon" data-icon="hugHeart"></span>
+              <span>Kirim Peluk Hangat</span>
+            </button>
+
+            <button type="button" id="relight-cake-btn" class="btn btn--secondary">
+              <span class="btn__icon" data-icon="replayFlame"></span>
+              <span>Nyalakan Lilin Lagi</span>
+            </button>
+          </div>
+
+          <p id="hug-counter-text" class="hug-counter" role="status" aria-live="polite">
+            Pelukan tersimpan untuk Bub: 0
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
