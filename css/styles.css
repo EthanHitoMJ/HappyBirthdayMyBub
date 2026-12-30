@@ -1,12 +1,17 @@
 :root,
 [data-theme='senja'] {
-  --bg: #fff8fa;
-  --bg-accent: #fce7ee;
+  --bg: #fff6f9;
+  --bg-accent: #fbdce8;
   --surface: #ffeff4;
   --surface-card: #ffffff;
   --pink-core: #fadce6;
   --border: #e5b4c5;
   --control-border: #9e4b6a;
+  --cloud-back: rgba(244, 186, 208, 0.48);
+  --cloud-front: rgba(255, 240, 246, 0.78);
+  --garland-cord: rgba(196, 43, 97, 0.35);
+  --pennant-a: rgba(247, 168, 198, 0.68);
+  --pennant-b: rgba(255, 214, 229, 0.85);
   --ink: #4a1d2f;
   --ink-muted: #784358;
   --accent: #c42b61;
@@ -20,13 +25,18 @@
 }
 
 [data-theme='malam'] {
-  --bg: #1d0f18;
-  --bg-accent: #281421;
+  --bg: #1a0b14;
+  --bg-accent: #311626;
   --surface: #2b1723;
   --surface-card: #331c2a;
   --pink-core: #472539;
   --border: #764460;
   --control-border: #b07294;
+  --cloud-back: rgba(74, 34, 58, 0.55);
+  --cloud-front: rgba(49, 22, 38, 0.78);
+  --garland-cord: rgba(255, 166, 199, 0.35);
+  --pennant-a: rgba(255, 122, 168, 0.45);
+  --pennant-b: rgba(244, 201, 122, 0.4);
   --ink: #fff5f8;
   --ink-muted: #e6bfc9;
   --accent: #ff7aa8;
@@ -66,10 +76,86 @@ body {
   font-family: var(--font-body);
   color: var(--ink);
   background-color: var(--bg);
-  background-image: linear-gradient(170deg, var(--bg) 0%, var(--bg-accent) 100%);
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(255, 192, 216, 0.36) 0%, transparent 44%),
+    radial-gradient(circle at 84% 26%, rgba(244, 201, 122, 0.16) 0%, transparent 38%),
+    linear-gradient(175deg, var(--bg) 0%, var(--bg-accent) 100%);
   line-height: 1.65;
   overflow-x: clip;
   transition: background-color 480ms var(--ease-in-out), color 320ms ease;
+}
+
+[data-theme='malam'] body {
+  background-image:
+    radial-gradient(circle at 22% 16%, rgba(255, 122, 168, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(244, 201, 122, 0.14) 0%, transparent 38%),
+    linear-gradient(175deg, var(--bg) 0%, var(--bg-accent) 100%);
+}
+
+.backdrop-scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.backdrop-garland {
+  position: absolute;
+  top: 0;
+  width: clamp(170px, 28vw, 380px);
+  height: auto;
+}
+
+.backdrop-garland--left {
+  left: 0;
+}
+
+.backdrop-garland--right {
+  right: 0;
+}
+
+.garland-cord {
+  stroke: var(--garland-cord);
+}
+
+.pennant-a {
+  fill: var(--pennant-a);
+}
+
+.pennant-b {
+  fill: var(--pennant-b);
+}
+
+.garland-charm {
+  fill: var(--accent);
+  opacity: 0.72;
+}
+
+.sky-moon {
+  fill: var(--gold-flame);
+  opacity: 0.55;
+}
+
+.sky-spark {
+  fill: var(--gold-flame);
+  opacity: 0.7;
+}
+
+.backdrop-clouds {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(95px, 18dvh, 210px);
+}
+
+.cloud-back {
+  fill: var(--cloud-back);
+}
+
+.cloud-front {
+  fill: var(--cloud-front);
 }
 
 button {

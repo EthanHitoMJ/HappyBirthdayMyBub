@@ -22,6 +22,47 @@
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
+    <div class="backdrop-scene" aria-hidden="true">
+      <svg class="backdrop-garland backdrop-garland--left" viewBox="0 0 360 180">
+        <path class="garland-cord" d="M-10 14 Q150 105 340 16" fill="none" stroke-width="2.4" />
+        <polygon class="pennant-a" points="28,36 64,48 40,82" />
+        <polygon class="pennant-b" points="82,53 120,60 97,96" />
+        <polygon class="pennant-a" points="140,62 178,63 158,100" />
+        <polygon class="pennant-b" points="198,61 236,55 218,93" />
+        <polygon class="pennant-a" points="256,49 292,38 279,76" />
+        <path
+          class="garland-charm"
+          d="M158 118c-6-5-11-9-11-14a5.5 5.5 0 0 1 11-2.5 5.5 5.5 0 0 1 11 2.5c0 5-5 9-11 14Z"
+        />
+        <path class="sky-moon" d="M58 116a18 18 0 1 0 20 24 14.5 14.5 0 0 1-20-24Z" />
+        <path class="sky-spark" d="M92 110l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5Z" />
+      </svg>
+
+      <svg class="backdrop-garland backdrop-garland--right" viewBox="0 0 360 180">
+        <path class="garland-cord" d="M20 16 Q210 105 370 14" fill="none" stroke-width="2.4" />
+        <polygon class="pennant-a" points="68,38 104,49 81,76" />
+        <polygon class="pennant-b" points="124,55 162,61 142,93" />
+        <polygon class="pennant-a" points="182,63 220,62 202,100" />
+        <polygon class="pennant-b" points="240,60 278,53 263,96" />
+        <polygon class="pennant-a" points="296,48 332,36 320,82" />
+        <path
+          class="garland-charm"
+          d="M202 118c-6-5-11-9-11-14a5.5 5.5 0 0 1 11-2.5 5.5 5.5 0 0 1 11 2.5c0 5-5 9-11 14Z"
+        />
+      </svg>
+
+      <svg class="backdrop-clouds" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice">
+        <path
+          class="cloud-back"
+          d="M0 260V172c58-44 134-44 190-4 44-52 128-56 184-10 62-48 154-42 212 12 68-42 158-34 218 14 58-46 148-48 208-6 58-54 152-52 214-2 66-46 150-38 214 14v70H0Z"
+        />
+        <path
+          class="cloud-front"
+          d="M0 260v-58c64-38 148-34 204 8 54-46 142-44 198 4 64-42 148-34 202 12 62-44 156-42 214 6 62-40 150-34 204 10 56-44 144-42 200 2 62-42 154-38 218 6v10H0Z"
+        />
+      </svg>
+    </div>
+
     <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
 
     <header class="utility-bar" aria-label="Kontrol halaman">

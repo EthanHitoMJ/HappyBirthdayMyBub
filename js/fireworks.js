@@ -26,6 +26,81 @@ export function createFireworkParticles(x, y, count = 34, reducedMotion = false)
   return particles;
 }
 
+export function createAmbientScene(width, height, reducedMotion = false) {
+  const safeW = Math.max(320, width || 1280);
+  const safeH = Math.max(320, height || 800);
+
+  const blossomCount = reducedMotion ? 8 : 22;
+  const blossoms = [];
+  for (let i = 0; i < blossomCount; i += 1) {
+    blossoms.push({
+      x: Math.random() * safeW,
+      y: Math.random() * safeH,
+      vx: -0.25 + Math.random() * 0.5,
+      vy: 0.35 + Math.random() * 0.55,
+      size: 4 + Math.random() * 5,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.022,
+      alpha: 0.25 + Math.random() * 0.28,
+      kind: i % 3 === 0 ? 'flower' : 'petal',
+      color: i % 2 === 0 ? '#E86C9A' : '#F7A6C3',
+    });
+  }
+
+  const bokehCount = reducedMotion ? 6 : 16;
+  const bokeh = [];
+  for (let i = 0; i < bokehCount; i += 1) {
+    bokeh.push({
+      x: Math.random() * safeW,
+      y: Math.random() * safeH,
+      vy: -(0.12 + Math.random() * 0.24),
+      r: 12 + Math.random() * 26,
+      alpha: 0.08 + Math.random() * 0.1,
+      color: i % 3 === 0 ? '#F4C97A' : '#FF8FB7',
+    });
+  }
+
+  const starCount = reducedMotion ? 22 : 54;
+  const stars = [];
+  for (let i = 0; i < starCount; i += 1) {
+    stars.push({
+      x: Math.random() * safeW,
+      y: Math.random() * (safeH * 0.78),
+      r: 1 + Math.random() * 2.1,
+      phase: Math.random() * Math.PI * 2,
+      diamond: i % 5 === 0,
+      color: i % 3 === 0 ? '#F4C97A' : '#FADCE6',
+    });
+  }
+
+  return { blossoms, bokeh, stars };
+}
+
+function drawSakuraFlower(ctx, size) {
+  for (let k = 0; k < 5; k += 1) {
+    ctx.save();
+    ctx.rotate((k / 5) * Math.PI * 2);
+    ctx.beginPath();
+    ctx.ellipse(0, -size * 0.65, size * 0.42, size * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.fillStyle = '#F4C97A';
+  ctx.arc(0, 0, size * 0.26, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawDiamondStar(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r * 2.1);
+  ctx.quadraticCurveTo(x, y, x + r * 2.1, y);
+  ctx.quadraticCurveTo(x, y, x, y + r * 2.1);
+  ctx.quadraticCurveTo(x, y, x - r * 2.1, y);
+  ctx.quadraticCurveTo(x, y, x, y - r * 2.1);
+  ctx.fill();
+}
+
 function drawHeartShape(ctx, x, y, size) {
   ctx.save();
   ctx.translate(x, y);
@@ -56,6 +131,7 @@ export class CelebrationCanvas {
   #particles = [];
   #hearts = [];
   #petals = [];
+  #bokeh = [];
   #stars = [];
   #resizeObserver = null;
 
@@ -64,15 +140,12 @@ export class CelebrationCanvas {
     this.#ctx = canvas.getContext('2d');
     this.#reducedMotion = Boolean(options.reducedMotion);
     this.#resize();
+    this.#startLoop();
 
     if (typeof ResizeObserver !== 'undefined') {
       this.#resizeObserver = new ResizeObserver(() => this.#resize());
       this.#resizeObserver.observe(document.documentElement);
     }
-
-    this.#seedPetals();
-    this.#seedStars();
-    this.#startLoop();
   }
 
   #resize() {
@@ -83,38 +156,14 @@ export class CelebrationCanvas {
     this.#canvas.width = Math.round(this.#width * this.#dpr);
     this.#canvas.height = Math.round(this.#height * this.#dpr);
     this.#ctx.setTransform(this.#dpr, 0, 0, this.#dpr, 0, 0);
-    this.#seedStars();
+    this.#seedAmbient();
   }
 
-  #seedPetals() {
-    this.#petals = [];
-    const total = this.#reducedMotion ? 5 : 14;
-    for (let i = 0; i < total; i += 1) {
-      this.#petals.push({
-        x: Math.random() * this.#width,
-        y: Math.random() * this.#height,
-        vx: -0.25 + Math.random() * 0.5,
-        vy: 0.35 + Math.random() * 0.55,
-        size: 3.5 + Math.random() * 4.5,
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.02,
-        alpha: 0.22 + Math.random() * 0.22,
-      });
-    }
-  }
-
-  #seedStars() {
-    this.#stars = [];
-    const total = this.#reducedMotion ? 16 : 36;
-    for (let i = 0; i < total; i += 1) {
-      this.#stars.push({
-        x: Math.random() * this.#width,
-        y: Math.random() * (this.#height * 0.65),
-        r: 0.9 + Math.random() * 1.6,
-        phase: Math.random() * Math.PI * 2,
-        color: i % 3 === 0 ? '#F4C97A' : '#FADCE6',
-      });
-    }
+  #seedAmbient() {
+    const ambient = createAmbientScene(this.#width, this.#height, this.#reducedMotion);
+    this.#petals = ambient.blossoms;
+    this.#bokeh = ambient.bokeh;
+    this.#stars = ambient.stars;
   }
 
   #launchBurst(x, y, count = 36) {
@@ -164,8 +213,7 @@ export class CelebrationCanvas {
 
   setReducedMotion(reduced) {
     this.#reducedMotion = Boolean(reduced);
-    this.#seedPetals();
-    this.#seedStars();
+    this.#seedAmbient();
     this.#startLoop();
   }
 
@@ -180,36 +228,63 @@ export class CelebrationCanvas {
     const ctx = this.#ctx;
     ctx.clearRect(0, 0, this.#width, this.#height);
 
-    // Subtle twilight/night stars & ambient petals
+    // Soft bokeh circles across both themes
+    for (const orb of this.#bokeh) {
+      if (!this.#reducedMotion) {
+        orb.y += orb.vy;
+        if (orb.y < -orb.r * 2) {
+          orb.y = this.#height + orb.r * 2;
+          orb.x = Math.random() * this.#width;
+        }
+      }
+      ctx.save();
+      ctx.globalAlpha = this.#theme === 'malam' ? orb.alpha * 1.15 : orb.alpha;
+      ctx.fillStyle = orb.color;
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Subtle twilight/night stars & ambient sakura blossoms
     if (this.#theme === 'senja') {
       for (const petal of this.#petals) {
         if (!this.#reducedMotion) {
-          petal.x += petal.vx + Math.sin(now * 0.001 + petal.y * 0.01) * 0.2;
+          petal.x += petal.vx + Math.sin(now * 0.001 + petal.y * 0.01) * 0.22;
           petal.y += petal.vy;
           petal.angle += petal.spin;
-          if (petal.y > this.#height + 20) {
-            petal.y = -15;
+          if (petal.y > this.#height + 24) {
+            petal.y = -18;
             petal.x = Math.random() * this.#width;
           }
         }
         ctx.save();
         ctx.translate(petal.x, petal.y);
         ctx.rotate(petal.angle);
-        ctx.fillStyle = `rgba(214, 56, 112, ${petal.alpha})`;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, petal.size, petal.size * 0.56, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = petal.alpha;
+        ctx.fillStyle = petal.color;
+        if (petal.kind === 'flower') {
+          drawSakuraFlower(ctx, petal.size);
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, petal.size, petal.size * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
     } else {
       for (const star of this.#stars) {
-        const twinkle = this.#reducedMotion ? 0.55 : 0.3 + (Math.sin(now * 0.0018 + star.phase) + 1) * 0.32;
+        const twinkle = this.#reducedMotion ? 0.65 : 0.32 + (Math.sin(now * 0.002 + star.phase) + 1) * 0.34;
         ctx.save();
         ctx.globalAlpha = twinkle;
         ctx.fillStyle = star.color;
-        ctx.beginPath();
-        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (star.diamond) {
+          drawDiamondStar(ctx, star.x, star.y, star.r * 1.35);
+        } else {
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
     }
