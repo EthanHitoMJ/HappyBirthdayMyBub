@@ -25,6 +25,7 @@ export class MusicBoxAudio {
   #ctx = null;
   #masterGain = null;
   #playing = false;
+  #desiredPlaying = false;
   #muted = false;
   #stepIndex = 0;
   #timerId = null;
@@ -35,7 +36,7 @@ export class MusicBoxAudio {
   }
 
   isPlaying() {
-    return this.#playing && !this.#muted;
+    return this.#playing && !this.#muted && this.#ctx?.state === 'running';
   }
 
   async #ensureContext() {
@@ -60,11 +61,14 @@ export class MusicBoxAudio {
         clearTimeout(timerId);
       }
     }
+    if (this.#ctx.state !== 'running') {
+      return null;
+    }
     return this.#ctx;
   }
 
   #playBellTone(freq, startTime, duration, volume = 0.32) {
-    if (!this.#ctx || !this.#masterGain) return;
+    if (!this.#ctx || this.#ctx.state !== 'running' || !this.#masterGain) return;
     const osc = this.#ctx.createOscillator();
     const overtone = this.#ctx.createOscillator();
     const noteGain = this.#ctx.createGain();
@@ -94,7 +98,7 @@ export class MusicBoxAudio {
   }
 
   #scheduleNextNote() {
-    if (!this.#playing || this.#muted || !this.#ctx) return;
+    if (!this.#playing || this.#muted || !this.#ctx || this.#ctx.state !== 'running') return;
     const [noteName, beatsSec] = MELODY_SEQUENCE[this.#stepIndex];
     const freq = NOTE_FREQS[noteName];
     if (freq) {
@@ -105,23 +109,31 @@ export class MusicBoxAudio {
   }
 
   async unlockAndPlay() {
+    this.#desiredPlaying = true;
+    this.#muted = false;
     try {
       const ctx = await this.#ensureContext();
-      if (!ctx) return false;
-      this.#muted = false;
+      if (!ctx || !this.#desiredPlaying || this.#muted) {
+        this.#playing = false;
+        this.#desiredPlaying = false;
+        return false;
+      }
       if (!this.#playing) {
         this.#playing = true;
         this.#scheduleNextNote();
       }
       return true;
     } catch {
+      this.#playing = false;
+      this.#desiredPlaying = false;
       return false;
     }
   }
 
   async toggle() {
     if (!this.isSupported()) return false;
-    if (this.isPlaying()) {
+    if (this.#desiredPlaying || this.isPlaying()) {
+      this.#desiredPlaying = false;
       this.#muted = true;
       this.#playing = false;
       if (this.#timerId) {

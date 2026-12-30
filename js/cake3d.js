@@ -501,6 +501,10 @@ export function createCakeStage(container, options = {}) {
     fallbackRoot = container.querySelector('[data-fallback-cake]');
     const svgEl = container.querySelector('.fallback-cake-svg');
     const candleTrigger = container.querySelector('[data-candle-trigger]');
+    if (!lit && fallbackRoot) {
+      const flame = fallbackRoot.querySelector('[data-flame]');
+      if (flame) flame.classList.add('is-extinguished');
+    }
 
     if (candleTrigger) {
       const handleCandleActivate = (ev) => {
@@ -681,6 +685,8 @@ export function createCakeStage(container, options = {}) {
       scene.add(hemiLight, keyLight, rimLight);
 
       cakeWorld = buildProceduralCakeScene(THREE);
+      cakeWorld.flameGroup.visible = lit && !blowing;
+      cakeWorld.flameLight.intensity = lit && !blowing ? 2.3 : 0;
       scene.add(cakeWorld.root);
 
       // Pointer drag orbit + direct tap on candle
@@ -772,8 +778,10 @@ export function createCakeStage(container, options = {}) {
       resizeRenderer();
       setStatus('webgl', 'Kue 3D siap. Geser untuk memutar atau ketuk lilinnya.');
       clockStart = performance.now();
-      paused = false;
-      rafId = requestAnimationFrame(renderFrame);
+      renderer.render(scene, camera);
+      if (!paused) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
       return 'webgl';
     } catch {
       return activateFallback('Tampilan kue interaktif siap ditiup.');

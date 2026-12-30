@@ -157,9 +157,16 @@ export class CelebrationCanvas {
     this.#startLoop();
   }
 
+  stopCelebration() {
+    this.#celebrating = false;
+    this.#celebrationUntil = 0;
+  }
+
   setReducedMotion(reduced) {
     this.#reducedMotion = Boolean(reduced);
     this.#seedPetals();
+    this.#seedStars();
+    this.#startLoop();
   }
 
   #startLoop() {
@@ -262,8 +269,7 @@ export class CelebrationCanvas {
     }
 
     const hasActiveWork =
-      this.#theme === 'senja' ||
-      (!this.#reducedMotion && this.#theme === 'malam') ||
+      (!this.#reducedMotion && (this.#theme === 'senja' || this.#theme === 'malam')) ||
       this.#celebrating ||
       this.#particles.length > 0 ||
       this.#hearts.length > 0;

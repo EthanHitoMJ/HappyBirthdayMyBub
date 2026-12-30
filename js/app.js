@@ -36,16 +36,29 @@ export function transitionState(state, action) {
   }
 }
 
+export function getBrowserStorage(win = typeof window !== 'undefined' ? window : null) {
+  try {
+    return win ? win.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createSafeStorage(storageRef) {
+  let activeStore = storageRef;
   let memoryCount = 0;
 
   function getHugCount() {
     try {
-      if (!storageRef) return memoryCount;
-      const raw = storageRef.getItem(HUG_STORAGE_KEY);
+      if (!activeStore) return memoryCount;
+      const raw = activeStore.getItem(HUG_STORAGE_KEY);
       const parsed = Number.parseInt(raw || '0', 10);
-      return Number.isFinite(parsed) && parsed >= 0 ? parsed : memoryCount;
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        memoryCount = Math.max(memoryCount, parsed);
+      }
+      return memoryCount;
     } catch {
+      activeStore = null;
       return memoryCount;
     }
   }
@@ -54,11 +67,11 @@ export function createSafeStorage(storageRef) {
     const next = getHugCount() + 1;
     memoryCount = next;
     try {
-      if (storageRef) {
-        storageRef.setItem(HUG_STORAGE_KEY, String(next));
+      if (activeStore) {
+        activeStore.setItem(HUG_STORAGE_KEY, String(next));
       }
     } catch {
-      // Keep in-memory fallback when localStorage is blocked
+      activeStore = null;
     }
     return next;
   }
@@ -84,7 +97,7 @@ function setIconSlot(buttonEl, iconName) {
 }
 
 function bootstrap() {
-  const storage = createSafeStorage(window.localStorage);
+  const storage = createSafeStorage(getBrowserStorage());
   let state = createInitialState(storage.getHugCount());
 
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -201,8 +214,8 @@ function bootstrap() {
     state = transitionState(state, { type: 'OPEN_ENVELOPE' });
     showOnlyView(state.view);
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-    await ensureCakeStageReady();
     cakeHeadingEl.focus({ preventScroll: true });
+    await ensureCakeStageReady();
   }
 
   async function handleBlowCandle() {
@@ -231,6 +244,7 @@ function bootstrap() {
   function handleRelightCake() {
     if (state.view !== 'letter') return;
     state = transitionState(state, { type: 'RELIGHT_CAKE' });
+    fireworks.stopCelebration();
     renderTheme();
     showOnlyView(state.view);
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -269,6 +283,9 @@ function bootstrap() {
 
   themeToggleBtn.addEventListener('click', () => {
     state = transitionState(state, { type: 'TOGGLE_THEME' });
+    if (state.theme === 'senja') {
+      fireworks.stopCelebration();
+    }
     renderTheme();
     if (state.theme === 'malam') {
       fireworks.startCelebration();

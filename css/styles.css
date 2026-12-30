@@ -6,6 +6,7 @@
   --surface-card: #ffffff;
   --pink-core: #fadce6;
   --border: #e5b4c5;
+  --control-border: #9e4b6a;
   --ink: #4a1d2f;
   --ink-muted: #784358;
   --accent: #c42b61;
@@ -25,6 +26,7 @@
   --surface-card: #331c2a;
   --pink-core: #472539;
   --border: #764460;
+  --control-border: #b07294;
   --ink: #fff5f8;
   --ink-muted: #e6bfc9;
   --accent: #ff7aa8;
@@ -109,7 +111,7 @@ button {
   padding: 0.375rem;
   border-radius: 16px;
   background: var(--glass-bg);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--control-border);
   backdrop-filter: blur(10px);
 }
 
@@ -135,7 +137,7 @@ button {
 
 .utility-btn[aria-pressed='true'] {
   background: var(--pink-core);
-  border-color: var(--border);
+  border-color: var(--control-border);
 }
 
 .app-shell {
@@ -242,7 +244,7 @@ button {
 .btn--secondary {
   background: var(--surface);
   color: var(--ink);
-  border-color: var(--border);
+  border-color: var(--control-border);
 }
 
 .btn[aria-busy='true'] {
@@ -430,7 +432,7 @@ button {
   min-width: 44px;
   padding: 0.5rem 0.75rem;
   border-radius: 12px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--control-border);
   background: var(--surface);
   color: var(--ink);
   font-size: 0.9rem;
@@ -537,7 +539,7 @@ button {
   min-height: 48px;
   padding: 1rem 1.25rem;
   border-radius: var(--radius-md);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--control-border);
   background: var(--surface-card);
   text-align: left;
   display: grid;
@@ -678,10 +680,24 @@ button {
   }
 
   .view.is-active,
-  .view--letter.is-active .letter-paragraph {
+  .view--letter.is-active .letter-paragraph,
+  .view--letter.is-active .letter-paragraph:nth-child(n) {
     animation-name: gentleFadeOnly;
     animation-duration: 180ms;
     animation-delay: 0ms;
+  }
+
+  .envelope-card.is-opening,
+  .envelope-flap,
+  .envelope-card.is-opening .envelope-flap,
+  .fallback-smoke-group.is-rising,
+  .btn:active,
+  .utility-btn:active,
+  .rotate-btn:active,
+  .wish-card:active,
+  .btn--primary:hover,
+  .wish-card:hover {
+    transform: none;
   }
 
   @keyframes gentleFadeOnly {
