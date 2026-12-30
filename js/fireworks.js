@@ -263,16 +263,15 @@ export class CelebrationCanvas {
 
     const ctx = this.#ctx;
     ctx.clearRect(0, 0, this.#width, this.#height);
+    const motionScale = this.#reducedMotion ? 0.55 : 1;
 
     // 1. Soft glowing bokeh lights drifting slowly upward
     for (const orb of this.#bokeh) {
-      if (!this.#reducedMotion) {
-        orb.x += orb.vx + Math.sin(now * 0.0007 + orb.y * 0.01) * 0.18;
-        orb.y += orb.vy;
-        if (orb.y < -orb.r * 2) {
-          orb.y = this.#height + orb.r * 2;
-          orb.x = Math.random() * this.#width;
-        }
+      orb.x += (orb.vx + Math.sin(now * 0.0007 * motionScale + orb.y * 0.01) * 0.18) * motionScale;
+      orb.y += orb.vy * motionScale;
+      if (orb.y < -orb.r * 2) {
+        orb.y = this.#height + orb.r * 2;
+        orb.x = Math.random() * this.#width;
       }
       ctx.save();
       ctx.globalAlpha = this.#theme === 'malam' ? orb.alpha * 1.15 : orb.alpha;
@@ -288,13 +287,11 @@ export class CelebrationCanvas {
 
     // 2. Gentle ambient floating mini hearts across lower & outer backdrop
     for (const h of this.#ambientHearts) {
-      if (!this.#reducedMotion) {
-        h.y += h.vy;
-        h.x += Math.sin(now * 0.0014 + h.phase) * 0.45;
-        if (h.y < -24) {
-          h.y = this.#height + 20;
-          h.x = Math.random() * this.#width;
-        }
+      h.y += h.vy * motionScale;
+      h.x += Math.sin(now * 0.0014 * motionScale + h.phase) * 0.45 * motionScale;
+      if (h.y < -24) {
+        h.y = this.#height + 20;
+        h.x = Math.random() * this.#width;
       }
       ctx.save();
       ctx.globalAlpha = this.#theme === 'malam' ? h.alpha * 0.85 : h.alpha;
@@ -306,17 +303,15 @@ export class CelebrationCanvas {
     // 3. Theme-specific sky motion: sakura breeze (senja) vs stars, shooting stars & fireworks (malam)
     if (this.#theme === 'senja') {
       for (const petal of this.#petals) {
-        if (!this.#reducedMotion) {
-          petal.x += petal.vx + Math.sin(now * 0.0015 + petal.y * 0.012) * 0.35;
-          petal.y += petal.vy;
-          petal.angle += petal.spin;
-          if (petal.y > this.#height + 24) {
-            petal.y = -18;
-            petal.x = Math.random() * this.#width;
-          }
-          if (petal.x > this.#width + 24) {
-            petal.x = -18;
-          }
+        petal.x += (petal.vx + Math.sin(now * 0.0015 * motionScale + petal.y * 0.012) * 0.35) * motionScale;
+        petal.y += petal.vy * motionScale;
+        petal.angle += petal.spin * motionScale;
+        if (petal.y > this.#height + 24) {
+          petal.y = -18;
+          petal.x = Math.random() * this.#width;
+        }
+        if (petal.x > this.#width + 24) {
+          petal.x = -18;
         }
         ctx.save();
         ctx.translate(petal.x, petal.y);
@@ -334,7 +329,7 @@ export class CelebrationCanvas {
       }
     } else {
       for (const star of this.#stars) {
-        const twinkle = this.#reducedMotion ? 0.65 : 0.32 + (Math.sin(now * 0.0022 + star.phase) + 1) * 0.34;
+        const twinkle = 0.32 + (Math.sin(now * 0.0022 * motionScale + star.phase) + 1) * 0.34;
         ctx.save();
         ctx.globalAlpha = twinkle;
         ctx.fillStyle = star.color;
@@ -348,37 +343,35 @@ export class CelebrationCanvas {
         ctx.restore();
       }
 
-      if (!this.#reducedMotion) {
-        if (now >= this.#nextMeteorAt) {
-          this.#meteors.push(createShootingStar(this.#width, this.#height));
-          this.#nextMeteorAt = now + 1800 + Math.random() * 1400;
+      if (now >= this.#nextMeteorAt) {
+        this.#meteors.push(createShootingStar(this.#width, this.#height));
+        this.#nextMeteorAt = now + (this.#reducedMotion ? 3200 : 1800) + Math.random() * 1400;
+      }
+      for (let i = this.#meteors.length - 1; i >= 0; i -= 1) {
+        const m = this.#meteors[i];
+        m.x += m.vx * motionScale;
+        m.y += m.vy * motionScale;
+        m.alpha -= 0.015 * motionScale;
+        if (m.alpha <= 0) {
+          this.#meteors.splice(i, 1);
+          continue;
         }
-        for (let i = this.#meteors.length - 1; i >= 0; i -= 1) {
-          const m = this.#meteors[i];
-          m.x += m.vx;
-          m.y += m.vy;
-          m.alpha -= 0.015;
-          if (m.alpha <= 0) {
-            this.#meteors.splice(i, 1);
-            continue;
-          }
-          const mag = Math.hypot(m.vx, m.vy) || 1;
-          const tailX = m.x - (m.vx / mag) * m.length;
-          const tailY = m.y - (m.vy / mag) * m.length;
-          const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
-          grad.addColorStop(0, m.color);
-          grad.addColorStop(1, 'transparent');
-          ctx.save();
-          ctx.globalAlpha = m.alpha;
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 2.4;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(m.x, m.y);
-          ctx.lineTo(tailX, tailY);
-          ctx.stroke();
-          ctx.restore();
-        }
+        const mag = Math.hypot(m.vx, m.vy) || 1;
+        const tailX = m.x - (m.vx / mag) * m.length;
+        const tailY = m.y - (m.vy / mag) * m.length;
+        const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+        grad.addColorStop(0, m.color);
+        grad.addColorStop(1, 'transparent');
+        ctx.save();
+        ctx.globalAlpha = m.alpha;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+        ctx.restore();
       }
     }
 
@@ -393,20 +386,18 @@ export class CelebrationCanvas {
         const by = this.#height * (0.12 + Math.random() * 0.3);
         this.#launchBurst(bx, by, inOpeningWave ? 36 : 26);
         const interval = inOpeningWave
-          ? (this.#reducedMotion ? 900 : 450)
-          : (this.#reducedMotion ? 3600 : 1400);
+          ? (this.#reducedMotion ? 850 : 450)
+          : (this.#reducedMotion ? 2400 : 1400);
         this.#nextBurstAt = now + interval;
       }
     }
 
     for (let i = this.#particles.length - 1; i >= 0; i -= 1) {
       const p = this.#particles[i];
-      if (!this.#reducedMotion) {
-        p.vx *= 0.982;
-        p.vy = p.vy * 0.982 + 0.036;
-        p.x += p.vx;
-        p.y += p.vy;
-      }
+      p.vx *= 0.982;
+      p.vy = p.vy * 0.982 + 0.036 * motionScale;
+      p.x += p.vx * motionScale;
+      p.y += p.vy * motionScale;
       p.alpha -= p.decay;
       if (p.alpha <= 0) {
         this.#particles.splice(i, 1);
@@ -423,8 +414,8 @@ export class CelebrationCanvas {
 
     for (let i = this.#hearts.length - 1; i >= 0; i -= 1) {
       const h = this.#hearts[i];
-      h.x += h.vx;
-      h.y += h.vy;
+      h.x += h.vx * motionScale;
+      h.y += h.vy * motionScale;
       h.alpha -= 0.014;
       if (h.alpha <= 0) {
         this.#hearts.splice(i, 1);
@@ -438,7 +429,8 @@ export class CelebrationCanvas {
     }
 
     const hasActiveWork =
-      (!this.#reducedMotion && (this.#theme === 'senja' || this.#theme === 'malam')) ||
+      this.#theme === 'senja' ||
+      this.#theme === 'malam' ||
       this.#celebrating ||
       this.#particles.length > 0 ||
       this.#hearts.length > 0;

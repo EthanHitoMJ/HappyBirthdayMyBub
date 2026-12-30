@@ -583,11 +583,13 @@ export function createCakeStage(container, options = {}) {
       charm.mesh.rotation.y = -a + Math.PI * 0.5;
     }
 
-    // Candle flame flicker
+    // Candle flame flicker (gentle pulse even under reducedMotion)
     if (lit && !blowing) {
-      const flicker = reducedMotion ? 1 : 0.94 + Math.sin(elapsed * 11.5) * 0.06 + Math.cos(elapsed * 17.3) * 0.04;
+      const flicker = reducedMotion
+        ? 0.97 + Math.sin(elapsed * 4.5) * 0.03
+        : 0.94 + Math.sin(elapsed * 11.5) * 0.06 + Math.cos(elapsed * 17.3) * 0.04;
       cakeWorld.flameGroup.visible = true;
-      cakeWorld.flameGroup.scale.set(flicker, 0.96 + Math.sin(elapsed * 8.4) * 0.08, flicker);
+      cakeWorld.flameGroup.scale.set(flicker, 0.96 + Math.sin(elapsed * (reducedMotion ? 3.5 : 8.4)) * 0.06, flicker);
       cakeWorld.flameGroup.rotation.z = reducedMotion ? 0 : Math.sin(elapsed * 6.2) * 0.07;
       cakeWorld.flameLight.intensity = 2.05 + flicker * 0.35;
     }

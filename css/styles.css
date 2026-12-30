@@ -106,7 +106,7 @@ body {
   width: clamp(170px, 28vw, 380px);
   height: auto;
   transform-origin: top center;
-  animation: garlandSway 5.4s var(--ease-in-out) infinite alternate;
+  animation: garlandSway 4.8s var(--ease-in-out) infinite alternate;
 }
 
 .backdrop-garland--left {
@@ -153,16 +153,16 @@ body {
   left: 0;
   bottom: 0;
   width: 200%;
-  height: clamp(95px, 18dvh, 210px);
+  height: clamp(115px, 21dvh, 235px);
   will-change: transform;
 }
 
 .backdrop-clouds--back {
-  animation: cloudDriftBack 36s linear infinite;
+  animation: cloudDriftBack 30s linear infinite;
 }
 
 .backdrop-clouds--front {
-  animation: cloudDriftFront 24s linear infinite;
+  animation: cloudDriftFront 20s linear infinite;
 }
 
 .cloud-back {
@@ -193,10 +193,10 @@ body {
 
 @keyframes garlandSway {
   from {
-    transform: rotate(-1.5deg);
+    transform: rotate(-2deg);
   }
   to {
-    transform: rotate(1.5deg);
+    transform: rotate(2deg);
   }
 }
 
@@ -839,12 +839,20 @@ button {
     transform: none;
   }
 
-  .backdrop-clouds--back,
-  .backdrop-clouds--front,
-  .backdrop-garland,
+  .backdrop-clouds--back {
+    animation-duration: 64s;
+  }
+
+  .backdrop-clouds--front {
+    animation-duration: 44s;
+  }
+
+  .backdrop-garland {
+    animation-duration: 9s;
+  }
+
   .sky-spark {
-    animation: none;
-    transform: none;
+    animation-duration: 4.5s;
   }
 
   @keyframes gentleFadeOnly {
