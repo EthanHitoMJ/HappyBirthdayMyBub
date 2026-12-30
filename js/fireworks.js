@@ -11,69 +11,99 @@ export function createFireworkParticles(x, y, count = 34, reducedMotion = false)
   const particles = [];
   for (let i = 0; i < actualCount; i += 1) {
     const angle = (i / actualCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-    const speed = reducedMotion ? 0.15 : 1.4 + Math.random() * 2.9;
+    const speed = reducedMotion ? 0.15 : 1.5 + Math.random() * 3.1;
     particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       alpha: 1,
-      decay: reducedMotion ? 0.015 : 0.012 + Math.random() * 0.012,
-      radius: reducedMotion ? 2.4 : 1.6 + Math.random() * 2.1,
+      decay: reducedMotion ? 0.015 : 0.011 + Math.random() * 0.011,
+      radius: reducedMotion ? 2.4 : 1.8 + Math.random() * 2.2,
       color: PALETTE_NEW_YEAR[i % PALETTE_NEW_YEAR.length],
     });
   }
   return particles;
 }
 
+export function createShootingStar(width, height) {
+  const safeW = Math.max(320, width || 1280);
+  const safeH = Math.max(320, height || 800);
+  const startFromLeft = Math.random() < 0.65;
+  return {
+    x: startFromLeft ? safeW * (0.08 + Math.random() * 0.45) : safeW * (0.48 + Math.random() * 0.42),
+    y: safeH * (0.04 + Math.random() * 0.22),
+    vx: (startFromLeft ? 1 : -1) * (5.2 + Math.random() * 3.2),
+    vy: 2.3 + Math.random() * 1.8,
+    length: 56 + Math.random() * 44,
+    alpha: 0.95,
+    color: Math.random() < 0.5 ? '#F4C97A' : '#FADCE6',
+  };
+}
+
 export function createAmbientScene(width, height, reducedMotion = false) {
   const safeW = Math.max(320, width || 1280);
   const safeH = Math.max(320, height || 800);
 
-  const blossomCount = reducedMotion ? 8 : 22;
+  const blossomCount = reducedMotion ? 10 : 34;
   const blossoms = [];
   for (let i = 0; i < blossomCount; i += 1) {
     blossoms.push({
       x: Math.random() * safeW,
       y: Math.random() * safeH,
-      vx: -0.25 + Math.random() * 0.5,
-      vy: 0.35 + Math.random() * 0.55,
-      size: 4 + Math.random() * 5,
+      vx: 0.32 + Math.random() * 0.68,
+      vy: 0.68 + Math.random() * 0.92,
+      size: 5.5 + Math.random() * 6,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.022,
-      alpha: 0.25 + Math.random() * 0.28,
+      spin: (Math.random() - 0.5) * 0.032,
+      alpha: 0.42 + Math.random() * 0.32,
       kind: i % 3 === 0 ? 'flower' : 'petal',
-      color: i % 2 === 0 ? '#E86C9A' : '#F7A6C3',
+      color: i % 2 === 0 ? '#E35B8D' : '#F497B8',
     });
   }
 
-  const bokehCount = reducedMotion ? 6 : 16;
+  const bokehCount = reducedMotion ? 6 : 18;
   const bokeh = [];
   for (let i = 0; i < bokehCount; i += 1) {
     bokeh.push({
       x: Math.random() * safeW,
       y: Math.random() * safeH,
-      vy: -(0.12 + Math.random() * 0.24),
-      r: 12 + Math.random() * 26,
-      alpha: 0.08 + Math.random() * 0.1,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: -(0.28 + Math.random() * 0.42),
+      r: 18 + Math.random() * 34,
+      alpha: 0.2 + Math.random() * 0.18,
       color: i % 3 === 0 ? '#F4C97A' : '#FF8FB7',
     });
   }
 
-  const starCount = reducedMotion ? 22 : 54;
+  const heartCount = reducedMotion ? 4 : 12;
+  const hearts = [];
+  for (let i = 0; i < heartCount; i += 1) {
+    hearts.push({
+      x: Math.random() * safeW,
+      y: Math.random() * safeH,
+      vy: -(0.42 + Math.random() * 0.55),
+      size: 5.5 + Math.random() * 4.5,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.26 + Math.random() * 0.24,
+      color: i % 2 === 0 ? '#E65389' : '#FF9BBF',
+    });
+  }
+
+  const starCount = reducedMotion ? 22 : 58;
   const stars = [];
   for (let i = 0; i < starCount; i += 1) {
     stars.push({
       x: Math.random() * safeW,
       y: Math.random() * (safeH * 0.78),
-      r: 1 + Math.random() * 2.1,
+      r: 1.1 + Math.random() * 2.2,
       phase: Math.random() * Math.PI * 2,
-      diamond: i % 5 === 0,
+      diamond: i % 4 === 0,
       color: i % 3 === 0 ? '#F4C97A' : '#FADCE6',
     });
   }
 
-  return { blossoms, bokeh, stars };
+  return { blossoms, bokeh, hearts, stars };
 }
 
 function drawSakuraFlower(ctx, size) {
@@ -126,13 +156,16 @@ export class CelebrationCanvas {
   #celebrating = false;
   #celebrationUntil = 0;
   #nextBurstAt = 0;
+  #nextMeteorAt = 0;
   #rafId = 0;
   #disposed = false;
   #particles = [];
   #hearts = [];
+  #ambientHearts = [];
   #petals = [];
   #bokeh = [];
   #stars = [];
+  #meteors = [];
   #resizeObserver = null;
 
   constructor(canvas, options = {}) {
@@ -163,6 +196,7 @@ export class CelebrationCanvas {
     const ambient = createAmbientScene(this.#width, this.#height, this.#reducedMotion);
     this.#petals = ambient.blossoms;
     this.#bokeh = ambient.bokeh;
+    this.#ambientHearts = ambient.hearts;
     this.#stars = ambient.stars;
   }
 
@@ -177,24 +211,23 @@ export class CelebrationCanvas {
     this.#celebrationUntil = now + (this.#reducedMotion ? 1600 : 4500);
     this.#nextBurstAt = now;
 
-    // Immediate opening trio across upper sky
     const yTop = this.#height * 0.22;
-    this.#launchBurst(this.#width * 0.28, yTop + 20, 38);
+    this.#launchBurst(this.#width * 0.24, yTop + 20, 38);
     this.#launchBurst(this.#width * 0.52, yTop - 15, 44);
-    this.#launchBurst(this.#width * 0.74, yTop + 28, 38);
+    this.#launchBurst(this.#width * 0.78, yTop + 28, 38);
     this.#startLoop();
   }
 
   emitHugHearts(originX, originY) {
-    const count = this.#reducedMotion ? 4 : 12;
+    const count = this.#reducedMotion ? 4 : 14;
     for (let i = 0; i < count; i += 1) {
       this.#hearts.push({
-        x: originX + (Math.random() - 0.5) * 56,
-        y: originY - Math.random() * 12,
-        vx: (Math.random() - 0.5) * (this.#reducedMotion ? 0.3 : 1.4),
-        vy: -(this.#reducedMotion ? 0.6 : 1.4 + Math.random() * 1.5),
-        size: 6 + Math.random() * 5,
-        alpha: 0.92,
+        x: originX + (Math.random() - 0.5) * 60,
+        y: originY - Math.random() * 14,
+        vx: (Math.random() - 0.5) * (this.#reducedMotion ? 0.3 : 1.6),
+        vy: -(this.#reducedMotion ? 0.6 : 1.5 + Math.random() * 1.6),
+        size: 6.5 + Math.random() * 5,
+        alpha: 0.94,
         color: i % 2 === 0 ? '#FF7AA8' : '#D63870',
       });
     }
@@ -203,6 +236,8 @@ export class CelebrationCanvas {
 
   setTheme(theme) {
     this.#theme = theme === 'malam' ? 'malam' : 'senja';
+    this.#meteors = [];
+    this.#nextMeteorAt = performance.now() + 900;
     this.#startLoop();
   }
 
@@ -213,6 +248,7 @@ export class CelebrationCanvas {
 
   setReducedMotion(reduced) {
     this.#reducedMotion = Boolean(reduced);
+    this.#meteors = [];
     this.#seedAmbient();
     this.#startLoop();
   }
@@ -228,9 +264,10 @@ export class CelebrationCanvas {
     const ctx = this.#ctx;
     ctx.clearRect(0, 0, this.#width, this.#height);
 
-    // Soft bokeh circles across both themes
+    // 1. Soft glowing bokeh lights drifting slowly upward
     for (const orb of this.#bokeh) {
       if (!this.#reducedMotion) {
+        orb.x += orb.vx + Math.sin(now * 0.0007 + orb.y * 0.01) * 0.18;
         orb.y += orb.vy;
         if (orb.y < -orb.r * 2) {
           orb.y = this.#height + orb.r * 2;
@@ -239,23 +276,46 @@ export class CelebrationCanvas {
       }
       ctx.save();
       ctx.globalAlpha = this.#theme === 'malam' ? orb.alpha * 1.15 : orb.alpha;
-      ctx.fillStyle = orb.color;
+      const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.r);
+      grad.addColorStop(0, orb.color);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    // Subtle twilight/night stars & ambient sakura blossoms
+    // 2. Gentle ambient floating mini hearts across lower & outer backdrop
+    for (const h of this.#ambientHearts) {
+      if (!this.#reducedMotion) {
+        h.y += h.vy;
+        h.x += Math.sin(now * 0.0014 + h.phase) * 0.45;
+        if (h.y < -24) {
+          h.y = this.#height + 20;
+          h.x = Math.random() * this.#width;
+        }
+      }
+      ctx.save();
+      ctx.globalAlpha = this.#theme === 'malam' ? h.alpha * 0.85 : h.alpha;
+      ctx.fillStyle = h.color;
+      drawHeartShape(ctx, h.x, h.y, h.size);
+      ctx.restore();
+    }
+
+    // 3. Theme-specific sky motion: sakura breeze (senja) vs stars, shooting stars & fireworks (malam)
     if (this.#theme === 'senja') {
       for (const petal of this.#petals) {
         if (!this.#reducedMotion) {
-          petal.x += petal.vx + Math.sin(now * 0.001 + petal.y * 0.01) * 0.22;
+          petal.x += petal.vx + Math.sin(now * 0.0015 + petal.y * 0.012) * 0.35;
           petal.y += petal.vy;
           petal.angle += petal.spin;
           if (petal.y > this.#height + 24) {
             petal.y = -18;
             petal.x = Math.random() * this.#width;
+          }
+          if (petal.x > this.#width + 24) {
+            petal.x = -18;
           }
         }
         ctx.save();
@@ -274,7 +334,7 @@ export class CelebrationCanvas {
       }
     } else {
       for (const star of this.#stars) {
-        const twinkle = this.#reducedMotion ? 0.65 : 0.32 + (Math.sin(now * 0.002 + star.phase) + 1) * 0.34;
+        const twinkle = this.#reducedMotion ? 0.65 : 0.32 + (Math.sin(now * 0.0022 + star.phase) + 1) * 0.34;
         ctx.save();
         ctx.globalAlpha = twinkle;
         ctx.fillStyle = star.color;
@@ -287,23 +347,58 @@ export class CelebrationCanvas {
         }
         ctx.restore();
       }
+
+      if (!this.#reducedMotion) {
+        if (now >= this.#nextMeteorAt) {
+          this.#meteors.push(createShootingStar(this.#width, this.#height));
+          this.#nextMeteorAt = now + 1800 + Math.random() * 1400;
+        }
+        for (let i = this.#meteors.length - 1; i >= 0; i -= 1) {
+          const m = this.#meteors[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.alpha -= 0.015;
+          if (m.alpha <= 0) {
+            this.#meteors.splice(i, 1);
+            continue;
+          }
+          const mag = Math.hypot(m.vx, m.vy) || 1;
+          const tailX = m.x - (m.vx / mag) * m.length;
+          const tailY = m.y - (m.vy / mag) * m.length;
+          const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+          grad.addColorStop(0, m.color);
+          grad.addColorStop(1, 'transparent');
+          ctx.save();
+          ctx.globalAlpha = m.alpha;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
     }
 
-    // Periodic celebration bursts
+    // 4. Periodic celebration bursts (framed gently toward left/right edges after opening)
     if (this.#celebrating) {
       const inOpeningWave = now < this.#celebrationUntil;
       if (now >= this.#nextBurstAt) {
-        const bx = this.#width * (0.18 + Math.random() * 0.64);
+        const useLeftEdge = Math.random() < 0.5;
+        const bx = inOpeningWave
+          ? this.#width * (0.15 + Math.random() * 0.7)
+          : this.#width * (useLeftEdge ? 0.08 + Math.random() * 0.2 : 0.72 + Math.random() * 0.2);
         const by = this.#height * (0.12 + Math.random() * 0.3);
-        this.#launchBurst(bx, by, inOpeningWave ? 36 : 24);
+        this.#launchBurst(bx, by, inOpeningWave ? 36 : 26);
         const interval = inOpeningWave
-          ? (this.#reducedMotion ? 900 : 480)
-          : (this.#reducedMotion ? 3600 : 2200);
+          ? (this.#reducedMotion ? 900 : 450)
+          : (this.#reducedMotion ? 3600 : 1400);
         this.#nextBurstAt = now + interval;
       }
     }
 
-    // Update and draw firework particles
     for (let i = this.#particles.length - 1; i >= 0; i -= 1) {
       const p = this.#particles[i];
       if (!this.#reducedMotion) {
@@ -326,7 +421,6 @@ export class CelebrationCanvas {
       ctx.restore();
     }
 
-    // Update and draw floating hug hearts
     for (let i = this.#hearts.length - 1; i >= 0; i -= 1) {
       const h = this.#hearts[i];
       h.x += h.vx;
