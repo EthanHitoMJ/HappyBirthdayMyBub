@@ -48,7 +48,17 @@ export class MusicBoxAudio {
       this.#masterGain.connect(this.#ctx.destination);
     }
     if (this.#ctx.state === 'suspended') {
-      await this.#ctx.resume();
+      let timerId;
+      try {
+        await Promise.race([
+          this.#ctx.resume(),
+          new Promise((resolve) => {
+            timerId = setTimeout(resolve, 200);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timerId);
+      }
     }
     return this.#ctx;
   }

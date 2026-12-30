@@ -187,17 +187,22 @@ function bootstrap() {
     openEnvelopeBtn.disabled = true;
     envelopeCard.classList.add('is-opening');
 
-    await audio.unlockAndPlay();
-    audio.playSfx('open');
-    renderAudioButton();
+    audio
+      .unlockAndPlay()
+      .then(() => {
+        audio.playSfx('open');
+        renderAudioButton();
+      })
+      .catch(() => {});
 
     const delayMs = reducedMotion ? 140 : 400;
     await new Promise((resolve) => setTimeout(resolve, delayMs));
 
     state = transitionState(state, { type: 'OPEN_ENVELOPE' });
     showOnlyView(state.view);
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     await ensureCakeStageReady();
-    cakeHeadingEl.focus();
+    cakeHeadingEl.focus({ preventScroll: true });
   }
 
   async function handleBlowCandle() {
@@ -217,9 +222,10 @@ function bootstrap() {
     cakeStage?.pause();
 
     showOnlyView(state.view);
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     blowCandleBtn.removeAttribute('aria-busy');
     blowCandleBtn.disabled = false;
-    letterHeadingEl.focus();
+    letterHeadingEl.focus({ preventScroll: true });
   }
 
   function handleRelightCake() {
@@ -227,9 +233,10 @@ function bootstrap() {
     state = transitionState(state, { type: 'RELIGHT_CAKE' });
     renderTheme();
     showOnlyView(state.view);
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     cakeStage?.relight();
     cakeStage?.resume();
-    cakeHeadingEl.focus();
+    cakeHeadingEl.focus({ preventScroll: true });
   }
 
   function handleToggleWish(cardBtn) {

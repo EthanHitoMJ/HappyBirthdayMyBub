@@ -180,16 +180,16 @@ function buildProceduralCakeScene(THREE) {
 
   // Pedestal plate
   const plateGroup = new THREE.Group();
-  const footGeo = track(new THREE.CylinderGeometry(0.42, 0.68, 0.18, 36));
+  const footGeo = track(new THREE.CylinderGeometry(0.42, 0.68, 0.18, 28));
   const foot = new THREE.Mesh(footGeo, plateRimMat);
   foot.position.y = -0.95;
   foot.receiveShadow = true;
 
-  const stemGeo = track(new THREE.CylinderGeometry(0.22, 0.28, 0.34, 28));
+  const stemGeo = track(new THREE.CylinderGeometry(0.22, 0.28, 0.34, 24));
   const stem = new THREE.Mesh(stemGeo, porcelainMat);
   stem.position.y = -0.72;
 
-  const platterGeo = track(new THREE.CylinderGeometry(1.52, 1.44, 0.12, 48));
+  const platterGeo = track(new THREE.CylinderGeometry(1.52, 1.44, 0.12, 32));
   const platter = new THREE.Mesh(platterGeo, porcelainMat);
   platter.position.y = -0.52;
   platter.receiveShadow = true;
@@ -207,48 +207,54 @@ function buildProceduralCakeScene(THREE) {
   root.add(plateGroup);
 
   // Bottom tier
-  const bottomGeo = track(new THREE.CylinderGeometry(1.06, 1.1, 0.72, 48));
+  const bottomGeo = track(new THREE.CylinderGeometry(1.06, 1.1, 0.72, 32));
   const bottomTier = new THREE.Mesh(bottomGeo, bottomSpongeMat);
   bottomTier.position.y = -0.1;
   bottomTier.castShadow = true;
   bottomTier.receiveShadow = true;
   root.add(bottomTier);
 
-  const sashGeo = track(new THREE.CylinderGeometry(1.088, 1.094, 0.11, 48));
+  const sashGeo = track(new THREE.CylinderGeometry(1.088, 1.094, 0.11, 32));
   const sash = new THREE.Mesh(sashGeo, ribbonMat);
   sash.position.y = -0.25;
   root.add(sash);
 
-  const bottomGlazeGeo = track(new THREE.CylinderGeometry(1.08, 1.08, 0.12, 48));
+  const bottomGlazeGeo = track(new THREE.CylinderGeometry(1.08, 1.08, 0.12, 32));
   const bottomGlaze = new THREE.Mesh(bottomGlazeGeo, creamMat);
   bottomGlaze.position.y = 0.24;
   bottomGlaze.receiveShadow = true;
   root.add(bottomGlaze);
 
-  const dripStemGeo = track(new THREE.CylinderGeometry(0.048, 0.042, 0.22, 12));
+  const bottomLipGeo = track(new THREE.TorusGeometry(1.06, 0.052, 12, 36));
+  const bottomLip = new THREE.Mesh(bottomLipGeo, creamMat);
+  bottomLip.rotation.x = Math.PI * 0.5;
+  bottomLip.position.y = 0.22;
+  root.add(bottomLip);
+
+  const dripStemGeo = track(new THREE.CylinderGeometry(0.054, 0.044, 0.2, 12));
   const dripTipGeo = track(new THREE.SphereGeometry(0.048, 12, 12));
   for (let i = 0; i < 16; i += 1) {
     const angle = (i / 16) * Math.PI * 2 + 0.15;
-    const dripLen = 0.13 + ((i * 7) % 5) * 0.036;
-    const dx = Math.cos(angle) * 1.065;
-    const dz = Math.sin(angle) * 1.065;
+    const dripLen = 0.12 + ((i * 7) % 5) * 0.032;
+    const dx = Math.cos(angle) * 1.045;
+    const dz = Math.sin(angle) * 1.045;
     const stemMesh = new THREE.Mesh(dripStemGeo, creamMat);
-    stemMesh.scale.y = dripLen / 0.22;
-    stemMesh.position.set(dx, 0.22 - dripLen * 0.5, dz);
+    stemMesh.scale.y = dripLen / 0.2;
+    stemMesh.position.set(dx, 0.21 - dripLen * 0.5, dz);
     const tipMesh = new THREE.Mesh(dripTipGeo, creamMat);
-    tipMesh.position.set(dx, 0.22 - dripLen, dz);
+    tipMesh.position.set(dx, 0.21 - dripLen, dz);
     root.add(stemMesh, tipMesh);
   }
 
   // Top tier
-  const topGeo = track(new THREE.CylinderGeometry(0.7, 0.72, 0.58, 48));
+  const topGeo = track(new THREE.CylinderGeometry(0.7, 0.72, 0.58, 32));
   const topTier = new THREE.Mesh(topGeo, topSpongeMat);
   topTier.position.y = 0.58;
   topTier.castShadow = true;
   topTier.receiveShadow = true;
   root.add(topTier);
 
-  const topGlazeGeo = track(new THREE.CylinderGeometry(0.725, 0.725, 0.1, 48));
+  const topGlazeGeo = track(new THREE.CylinderGeometry(0.725, 0.725, 0.1, 32));
   const topGlaze = new THREE.Mesh(topGlazeGeo, creamMat);
   topGlaze.position.y = 0.85;
   topGlaze.receiveShadow = true;
@@ -635,7 +641,7 @@ export function createCakeStage(container, options = {}) {
       if (disposed) return 'fallback';
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -666,7 +672,7 @@ export function createCakeStage(container, options = {}) {
       const keyLight = new THREE.DirectionalLight(0xfff8f1, 1.45);
       keyLight.position.set(3.2, 5.2, 4.1);
       keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.mapSize.set(512, 512);
       keyLight.shadow.bias = -0.001;
 
       const rimLight = new THREE.DirectionalLight(0xffb5cf, 0.78);
@@ -796,7 +802,7 @@ export function createCakeStage(container, options = {}) {
       if (smoke) smoke.classList.add('is-rising');
     }
 
-    const waitMs = reducedMotion ? 320 : 980;
+    const waitMs = reducedMotion ? 280 : 820;
     await new Promise((resolve) => setTimeout(resolve, waitMs));
     lit = false;
     blowing = false;

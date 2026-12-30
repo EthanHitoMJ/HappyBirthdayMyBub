@@ -56,6 +56,7 @@ export class CelebrationCanvas {
   #particles = [];
   #hearts = [];
   #petals = [];
+  #stars = [];
   #resizeObserver = null;
 
   constructor(canvas, options = {}) {
@@ -70,6 +71,7 @@ export class CelebrationCanvas {
     }
 
     this.#seedPetals();
+    this.#seedStars();
     this.#startLoop();
   }
 
@@ -81,6 +83,7 @@ export class CelebrationCanvas {
     this.#canvas.width = Math.round(this.#width * this.#dpr);
     this.#canvas.height = Math.round(this.#height * this.#dpr);
     this.#ctx.setTransform(this.#dpr, 0, 0, this.#dpr, 0, 0);
+    this.#seedStars();
   }
 
   #seedPetals() {
@@ -96,6 +99,20 @@ export class CelebrationCanvas {
         angle: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.02,
         alpha: 0.22 + Math.random() * 0.22,
+      });
+    }
+  }
+
+  #seedStars() {
+    this.#stars = [];
+    const total = this.#reducedMotion ? 16 : 36;
+    for (let i = 0; i < total; i += 1) {
+      this.#stars.push({
+        x: Math.random() * this.#width,
+        y: Math.random() * (this.#height * 0.65),
+        r: 0.9 + Math.random() * 1.6,
+        phase: Math.random() * Math.PI * 2,
+        color: i % 3 === 0 ? '#F4C97A' : '#FADCE6',
       });
     }
   }
@@ -177,6 +194,17 @@ export class CelebrationCanvas {
         ctx.fill();
         ctx.restore();
       }
+    } else {
+      for (const star of this.#stars) {
+        const twinkle = this.#reducedMotion ? 0.55 : 0.3 + (Math.sin(now * 0.0018 + star.phase) + 1) * 0.32;
+        ctx.save();
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = star.color;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // Periodic celebration bursts
@@ -235,6 +263,7 @@ export class CelebrationCanvas {
 
     const hasActiveWork =
       this.#theme === 'senja' ||
+      (!this.#reducedMotion && this.#theme === 'malam') ||
       this.#celebrating ||
       this.#particles.length > 0 ||
       this.#hearts.length > 0;
